@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relógio do Colapso da Mobilidade — RMSP</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --accent: #ff4d4d;
+    --accent2: #ff8c42;
+    --text: #e8eef7;
+    --muted: #8b9bb4;
+    --green: #2ecc71;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin: 30px 0 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 30px; }
+  .clock-box {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 30px;
+    border: 1px solid #2a3548;
+  }
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .unit {
+    background: #111821;
+    padding: 20px 15px;
+    border-radius: 12px;
+    min-width: 90px;
+  }
+  .unit .num {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit .label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .target { font-size: 1.4rem; margin: 15px 0; color: var(--accent2); }
+  .days-total { color: var(--muted); font-size: 0.95rem; }
+
+  .thermo {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+  }
+  .thermo h2 { margin-bottom: 20px; font-size: 1.3rem; }
+  .bar-container {
+    height: 40px;
+    background: #111821;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    margin: 15px 0;
+  }
+  .bar {
+    height: 100%;
+    background: linear-gradient(90deg, #2ecc71, #f1c40f, #e67e22, #e74c3c);
+    width: 42%;
+    border-radius: 20px;
+    transition: width 1s;
+  }
+  .markers { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .current-speed { font-size: 1.8rem; font-weight: 700; color: var(--accent2); margin: 10px 0; }
+
+  .section { background: var(--card); border-radius: 16px; padding: 30px; margin-bottom: 25px; }
+  .section h2 { margin-bottom: 15px; border-bottom: 2px solid #2a3548; padding-bottom: 10px; }
+  .motors { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .motors { grid-template-columns: 1fr; } }
+  .motor {
+    background: #111821;
+    padding: 20px;
+    border-radius: 12px;
+  }
+  .motor h3 { color: var(--accent2); margin-bottom: 8px; }
+  .timeline { list-style: none; }
+  .timeline li {
+    padding: 15px 0 15px 25px;
+    border-left: 3px solid #2a3548;
+    position: relative;
+  }
+  .timeline li::before {
+    content: "";
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: absolute;
+    left: -7.5px;
+    top: 22px;
+  }
+  .timeline .year { font-weight: 700; color: var(--accent2); }
+  .note { font-size: 0.9rem; color: var(--muted); margin-top: 20px; }
+  footer { text-align: center; color: var(--muted); margin-top: 40px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>RELÓGIO DO COLAPSO DA MOBILIDADE</h1>
+  <p class="subtitle">Contagem Regressiva: Colapso da Livre Circulação na Grande São Paulo<br>
+  Cenário Base: Viés Médio de Atraso de Obras + Crescimento Inercial</p>
+
+  <div class="clock-box">
+    <div class="countdown">
+      <div class="unit"><div class="num" id="years">--</div><div class="label">Anos</div></div>
+      <div class="unit"><div class="num" id="months">--</div><div class="label">Meses</div></div>
+      <div class="unit"><div class="num" id="days">--</div><div class="label">Dias</div></div>
+      <div class="unit"><div class="num" id="hours">--</div><div class="label">Horas</div></div>
+      <div class="unit"><div class="num" id="minutes">--</div><div class="label">Minutos</div></div>
+      <div class="unit"><div class="num" id="seconds">--</div><div class="label">Segundos</div></div>
+    </div>
+    <div class="target">Previsão Estatística: <strong>Janeiro de 2040</strong></div>
+    <div class="days-total" id="daysTotal"></div>
+  </div>
+
+  <div class="thermo">
+    <h2>Termômetro de Velocidade Média nos Corredores (Horário de Pico)</h2>
+    <div class="current-speed">15,8 km/h <span style="font-size:1rem;color:var(--muted)">(Dez/2026)</span> → 8,5 km/h <span style="font-size:1rem;color:var(--muted)">(Jan/2040)</span></div>
+    <div class="bar-container"><div class="bar" id="progressBar"></div></div>
+    <div class="markers">
+      <span>38,0 km/h • Fluxo Livre</span>
+      <span>15,8 km/h • Saturação Atual</span>
+      <span>8,5 km/h • Colapso / Gridlock</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>O que significa esse relógio (e o que é o "colapso")?</h2>
+    <p>O termo "colapso da livre circulação" não significa que todos os carros da Grande São Paulo vão congelar no mesmo segundo para nunca mais andar. Na engenharia de tráfego, Janeiro de 2040 representa o ponto matemático de virada em que a rede de ruas e avenidas entra em travamento sistêmico (gridlock).</p>
+    <p style="margin-top:12px;">Nesse patamar, a velocidade média nos corredores estruturais durante os horários de pico cai para 8,5 km/h — exatamente o ritmo de uma caminhada rápida ou de uma corrida leve. Quando a malha viária atinge essa densidade crítica, ocorre um efeito dominó: um único bloqueio, acidente ou chuva em uma avenida trava os cruzamentos anteriores e paralisa bairros inteiros em cadeia.</p>
+  </div>
+
+  <div class="section">
+    <h2>Anatomia da Previsão — Os 4 motores da conta</h2>
+    <div class="motors">
+      <div class="motor">
+        <h3>1. Inércia da População</h3>
+        <p>Mesmo com queda na natalidade, a pirâmide etária ainda empurra jovens para a idade ativa e de habilitação.</p>
+        <p style="margin-top:8px;"><strong>21,55 milhões</strong> de habitantes • <strong>44,5 milhões</strong> de viagens/dia</p>
+      </div>
+      <div class="motor">
+        <h3>2. Crescimento Inercial dos Carros</h3>
+        <p>A entrada de novos veículos continua superando o sucateamento, reduzindo o espaço por carro.</p>
+        <p style="margin-top:8px;"><strong>9,35 milhões</strong> de veículos ativos • Ocupação média: <strong>1,35</strong></p>
+      </div>
+      <div class="motor">
+        <h3>3. Adensamento Imobiliário</h3>
+        <p>Verticalização concentra demanda nos mesmos eixos saturados e alonga as viagens.</p>
+        <p style="margin-top:8px;"><strong>~5,8 milhões</strong> de m² lançados/ano</p>
+      </div>
+      <div class="motor">
+        <h3>4. Viés de Atraso das Obras</h3>
+        <p>Linhas 6, 2, 19 e 20 chegam tarde. A Linha 20-Rosa só em 2042 antecipa o colapso.</p>
+        <p style="margin-top:8px;">Atraso médio ~3,5–4 anos • L20 empurrada para 2042</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Linha do Tempo Simplificada (2026–2040)</h2>
+    <ul class="timeline">
+      <li><span class="year">2026 (Hoje)</span><br>Saturação crônica. Velocidade média 15,8 km/h no pico.</li>
+      <li><span class="year">2029–2030</span><br>Pequeno respiro: entregas tardias das Linhas 6, 2-Verde até Penha, 4-Amarela e Rodoanel Norte.</li>
+      <li><span class="year">2031–2037</span><br>Vale de 7 anos sem grandes obras. Novos carros e empreendimentos consomem o espaço ganho.</li>
+      <li><span class="year">Novembro de 2037</span><br>Alerta vermelho. Velocidade cai para ~9,1 km/h. Linha 19-Celeste alivia no limite.</li>
+      <li><span class="year">Janeiro de 2040</span><br>Zero no relógio. Linha 20-Rosa só em 2042. Velocidade rompe 8,5 km/h e o travamento em cadeia torna-se permanente.</li>
+    </ul>
+    <p class="note">Esse prazo não é definitivo. O relógio mede a trajetória inercial atual ("se nada mudar"). Ampliar trabalho híbrido, blindar cronogramas ou priorizar o coletivo pode adiar a data.</p>
+  </div>
+
+  <footer>
+    Modelo open-source • Dados: IBGE, SEADE, OD Metrô, CET-SP, Secovi-SP<br>
+    Atualizado em Dezembro de 2026 • Cenário com viés médio de atraso de obras
+  </footer>
+</div>
+
+<script>
+  // Contagem regressiva para 1º de Janeiro de 2040
+  const targetDate = new Date("2040-01-01T00:00:00-03:00");
+  const startDate = new Date("2026-12-01T00:00:00-03:00"); // referência do relógio
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      document.querySelector(".countdown").innerHTML = "<div style='font-size:2rem;color:var(--accent)'>COLAPSO</div>";
+      return;
+    }
+
+    const totalMs = targetDate - startDate;
+    const elapsed = now - startDate;
+    const progress = Math.min(100, Math.max(0, (elapsed / totalMs) * 100));
+    document.getElementById("progressBar").style.width = (15 + progress * 0.7) + "%"; // de ~15% até ~85%
+
+    const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const years = Math.floor(totalDays / 365.25);
+    const remainingDays = totalDays - years * 365.25;
+    const months = Math.floor(remainingDays / 30.436875);
+    const days = Math.floor(remainingDays % 30.436875);
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("years").textContent = years;
+    document.getElementById("months").textContent = String(months).padStart(2, "0");
+    document.getElementById("days").textContent = String(days).padStart(2, "0");
+    document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+    document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+    document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+    document.getElementById("daysTotal").textContent = `Total restante: ${totalDays.toLocaleString("pt-BR")} dias até o travamento sistêmico`;
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
