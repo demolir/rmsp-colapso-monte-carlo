@@ -1,0 +1,71 @@
+# parametros_rmsp.yaml
+# Calibrado para o Relógio do Colapso (Jan/2040 ≈ 13 anos a partir de Dez/2026)
+# Projeto: O DIA EM QUE SÃO PAULO VAI COLAPSAR
+
+ano_base: 2026
+horizonte_anos: 20
+passo: 1
+
+# ---------- População ----------
+populacao:
+  rmsp_2026_est: 21550000
+  taxa_crescimento_base: 0.0035   # inércia demográfica residual
+
+# ---------- Frota e motorização ----------
+frota:
+  capital_circulante_est: 9350000
+  taxa_sucateamento: 0.035
+  mu_max: 0.55
+  gompertz_a: 2.8
+  gompertz_b: 0.10
+  ocupacao_media: 1.35
+
+# ---------- Demanda ----------
+demanda:
+  viagens_diarias_rmsp: 44500000
+  s_auto_2026: 0.48
+  distancia_media_km: 11.2
+  gamma_hab: 1.85
+  gamma_res: 0.012
+  gamma_com: 0.035
+
+# ---------- Imobiliário ----------
+imobiliario:
+  area_lancada_m2_ano: 5800000
+  taxa_crescimento_area: 0.048
+
+# ---------- Oferta / Capacidade ----------
+oferta:
+  c0_base: 1.0
+  alpha_bpr: 0.15
+  beta_bpr: 4.0
+  theta_colapso: 0.865
+  p_c_percolacao: 0.58
+  # Projetos com datas previstas + atraso médio implícito na simulação
+  projetos:
+    - nome: "Linha 6-Laranja"
+      delta_c: 0.07
+      t_prev: 2029
+    - nome: "Linha 2-Verde até Penha + L4 Taboão"
+      delta_c: 0.05
+      t_prev: 2030
+    - nome: "Linha 19-Celeste"
+      delta_c: 0.06
+      t_prev: 2037
+    - nome: "Linha 20-Rosa"
+      delta_c: 0.08
+      t_prev: 2038
+    - nome: "Corredores / Rodoanel Norte"
+      delta_c: 0.03
+      t_prev: 2030
+  atraso_lognormal_mu: 1.25      # mediana ~3,5 anos (empurra L20 para ~2042)
+  atraso_lognormal_sigma: 0.55
+
+# ---------- Degradação ----------
+degradacao:
+  lambda_base: 0.004
+
+# ---------- Monte Carlo ----------
+monte_carlo:
+  n_simulacoes: 5000
+  seed: 42
